@@ -1,0 +1,22 @@
+{
+  "name": "Acid Bass",
+  "version": 1,
+  "params": {
+    "o1_on": 1, "o1_pos": 0.52, "o1_warpmode": 2, "o1_warp": 0.15,
+    "o1_level": 0.85, "o1_rand": 0,
+    "o2_on": 0,
+    "sub_level": 0.35,
+    "flt_cut": 320, "flt_res": 0.78, "flt_drive": 0.45, "flt_env": 0.72,
+    "env1_a": 0.002, "env1_d": 0.5, "env1_s": 0.7, "env1_r": 0.08,
+    "env2_a": 0.001, "env2_d": 0.18, "env2_s": 0.05, "env2_r": 0.1,
+    "mod1_src": 4, "mod1_dst": 5, "mod1_amt": 0.35,
+    "mod2_src": 5, "mod2_dst": 5, "mod2_amt": 0.5,
+    "glide": 0.07, "poly": 1, "velsens": 0.6,
+    "fx_dist": 0.3, "fx_dly_time": 0.18, "fx_dly_fb": 0.25, "fx_dly_mix": 0.12,
+    "master": 0.8
+  },
+  "tables": {
+    "o1": { "kind": "factory", "name": "Basic Shapes" },
+    "o2": { "kind": "factory", "name": "Basic Shapes" }
+  }
+}

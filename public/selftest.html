@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SPECTRA selftest</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Mirrors index.html so main.js boots the real UI, then exercises it. -->
+  <div id="app"></div>
+  <div id="start-overlay">
+    <div class="overlay-card">
+      <h1>SELFTEST</h1>
+      <p class="overlay-msg">booting…</p>
+    </div>
+  </div>
+  <pre id="selftest-result">SELFTEST RUNNING</pre>
+
+  <script type="module">
+    import './js/main.js';
+
+    const out = document.getElementById('selftest-result');
+    const lines = [];
+    let failed = false;
+    function check(name, cond, detail = '') {
+      lines.push(`${cond ? 'ok  ' : 'FAIL'} ${name} ${detail}`);
+      if (!cond) failed = true;
+      out.textContent = lines.join('\n');
+    }
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    async function run() {
+      // simulate the user gesture that starts the engine
+      document.getElementById('start-overlay').click();
+
+      // wait for boot (overlay removed) up to 15s
+      let booted = false;
+      for (let i = 0; i < 150; i++) {
+        if (!document.getElementById('start-overlay')) { booted = true; break; }
+        await sleep(100);
+      }
+      check('engine + UI booted', booted);
+      if (!booted) return finish();
+
+      const { synth } = window.__spectra;
+      check('audio context running', synth.ctx.state === 'running', synth.ctx.state);
+      check('panels rendered', document.querySelectorAll('.panel').length >= 11,
+        String(document.querySelectorAll('.panel').length));
+      check('knobs rendered', document.querySelectorAll('.knob').length >= 50,
+        String(document.querySelectorAll('.knob').length));
+      check('keyboard rendered', !!document.getElementById('kb-canvas'));
+      check('wavetable displays populated',
+        synth.display[0]?.length >= 1 && synth.display[1]?.length >= 1);
+
+      // preset round trip against the live server
+      const state = synth.getState();
+      const saveRes = await fetch('/api/presets/Selftest Tmp', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      });
+      check('preset save', saveRes.ok);
+      const loadRes = await fetch('/api/presets/Selftest Tmp');
+      const loaded = await loadRes.json();
+      check('preset load round-trip', loadRes.ok &&
+        loaded.params.master === state.params.master);
+      const delRes = await fetch('/api/presets/Selftest Tmp', { method: 'DELETE' });
+      check('preset delete', delRes.ok);
+
+      // custom wavetable through the full pipeline
+      try {
+        synth.setTableSource(1, {
+          kind: 'custom',
+          data: { mode: 'formula', expr: 'sin(2*PI*x)*(1-f)+saw(x)*f', frames: 5 },
+        });
+        check('custom formula table applied', synth.display[1].length === 5);
+      } catch (err) {
+        check('custom formula table applied', false, err.message);
+      }
+
+      // play a note and measure output level (may read 0 under virtual time)
+      synth.setParam('o2_on', 1);
+      synth.noteOn(48, 1);
+      await sleep(400);
+      const buf = new Float32Array(synth.analyser.fftSize);
+      let rms = 0;
+      for (let t = 0; t < 5; t++) {
+        synth.analyser.getFloatTimeDomainData(buf);
+        let s = 0;
+        for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+        rms = Math.max(rms, Math.sqrt(s / buf.length));
+        await sleep(60);
+      }
+      synth.noteOff(48);
+      lines.push(`info audio rms while holding C3: ${rms.toFixed(4)}` +
+        (rms > 1e-3 ? ' (audible ✓)' : ' (silent — expected in some headless runs)'));
+
+      finish();
+    }
+
+    function finish() {
+      lines.unshift(failed ? '== SELFTEST FAIL ==' : '== SELFTEST PASS ==');
+      out.textContent = lines.join('\n');
+      document.title = failed ? 'SELFTEST FAIL' : 'SELFTEST PASS';
+    }
+
+    run().catch((err) => {
+      check('unhandled error', false, err.message + '\n' + (err.stack || ''));
+      finish();
+    });
+  </script>
+</body>
+</html>

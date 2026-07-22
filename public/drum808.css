@@ -1,0 +1,213 @@
+/* 808 Drum Machine — layout & step sequencer styles */
+
+.logo808-big {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 12px;
+  margin: 0 0 6px;
+  background: linear-gradient(90deg, #ff5e7a, #ffd15e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- top bar ---------- */
+
+#topbar808 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #181a22, #121319);
+  border-bottom: 1px solid var(--panel-edge);
+  flex-wrap: wrap;
+}
+
+.logo808 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  background: linear-gradient(90deg, #ff5e7a, #ffd15e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-right: 2px;
+}
+
+.tagline808 {
+  color: var(--dim);
+  font-size: 11px;
+  margin-right: 14px;
+}
+
+.param-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.bpm-range, .swing-range, .vol-range {
+  width: 90px;
+  accent-color: var(--accent2);
+}
+
+#bpm-input {
+  width: 52px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+#swing-val {
+  font-size: 10px;
+  color: var(--accent);
+  min-width: 28px;
+}
+
+#btn-play.playing {
+  background: #1a1035;
+  border-color: var(--accent2);
+  color: var(--accent2);
+  box-shadow: 0 0 10px rgba(124, 92, 255, 0.3);
+}
+
+#btn-spectra {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+/* ---------- drum grid ---------- */
+
+#drum-grid {
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ph-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 4px;
+}
+
+.playhead-cell {
+  flex: 1;
+  text-align: center;
+  font-size: 9px;
+  color: #3a3d4a;
+  padding: 2px 0;
+  border-radius: 3px;
+  transition: background 0.05s, color 0.05s;
+  letter-spacing: 0;
+}
+.playhead-cell.ph-beat { color: #55596a; }
+.playhead-cell.ph-active { background: #24263a; color: var(--accent2); }
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.track-label {
+  width: 96px;
+  min-width: 96px;
+  padding-right: 8px;
+}
+
+.mute-btn {
+  width: 100%;
+  background: #1d2029;
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  padding: 4px 6px;
+  text-align: left;
+  transition: border-color 0.1s, color 0.1s;
+}
+.mute-btn:hover  { border-color: var(--track-color); color: var(--track-color); }
+.mute-btn.muted  { opacity: 0.35; text-decoration: line-through; }
+
+.track-vol-wrap {
+  width: 54px;
+  min-width: 54px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+}
+
+.track-vol {
+  width: 100%;
+  accent-color: var(--accent2);
+  height: 3px;
+}
+
+.step-cells {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+
+/* ---------- step buttons ---------- */
+
+.step-btn {
+  flex: 1;
+  height: 32px;
+  background: #1a1d26;
+  border: 1px solid #222530;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.07s, border-color 0.07s, transform 0.05s;
+  padding: 0;
+  --btn-alpha: 1;
+}
+
+.step-btn.beat-start {
+  border-left: 2px solid #2e3245;
+}
+
+.step-btn:hover {
+  border-color: var(--track-color);
+  background: #22253a;
+}
+
+.step-btn.on {
+  background: color-mix(in srgb, var(--track-color) calc(var(--btn-alpha) * 100%), #0d0e12);
+  border-color: var(--track-color);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--track-color) 50%, transparent);
+}
+
+.step-btn:active { transform: scale(0.92); }
+
+/* playhead column highlights */
+.step-btn.ph-col-active {
+  background: color-mix(in srgb, var(--track-color) 100%, transparent);
+  filter: brightness(1.3);
+}
+
+/* ---------- overlay ---------- */
+
+#start-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 12, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+}
+.overlay-card { text-align: center; }
+.overlay-card p { color: var(--dim); margin: 6px 0; }
+.overlay-msg { color: var(--accent) !important; font-size: 15px; }

@@ -1,0 +1,24 @@
+{
+  "name": "Warm Pad",
+  "version": 1,
+  "params": {
+    "o1_on": 1, "o1_pos": 0.3, "o1_unison": 5, "o1_detune": 14, "o1_spread": 0.9,
+    "o1_blend": 0.8, "o1_level": 0.65,
+    "o2_on": 1, "o2_pos": 0.18, "o2_semi": -12, "o2_unison": 3, "o2_detune": 10,
+    "o2_level": 0.45, "o2_specmode": 1, "o2_spec": 0.35,
+    "flt_cut": 2600, "flt_res": 0.18, "flt_env": 0.2, "flt_key": 0.3,
+    "env1_a": 0.9, "env1_d": 1.5, "env1_s": 0.85, "env1_r": 1.6,
+    "env2_a": 1.2, "env2_d": 2.0, "env2_s": 0.4, "env2_r": 1.5,
+    "lfo1_rate": 0.22,
+    "mod1_src": 1, "mod1_dst": 1, "mod1_amt": 0.25,
+    "mod2_src": 2, "mod2_dst": 2, "mod2_amt": 0.15,
+    "lfo2_rate": 0.11,
+    "fx_chor_mix": 0.5, "fx_chor_depth": 0.45, "fx_chor_rate": 0.4,
+    "fx_rev_mix": 0.38, "fx_rev_size": 0.7,
+    "velsens": 0.3, "master": 0.75
+  },
+  "tables": {
+    "o1": { "kind": "factory", "name": "Basic Shapes" },
+    "o2": { "kind": "factory", "name": "Harmonic Sweep" }
+  }
+}

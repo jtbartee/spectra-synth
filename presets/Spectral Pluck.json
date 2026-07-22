@@ -1,0 +1,21 @@
+{
+  "name": "Spectral Pluck",
+  "version": 1,
+  "params": {
+    "o1_on": 1, "o1_pos": 0.45, "o1_specmode": 5, "o1_spec": 0.45,
+    "o1_unison": 2, "o1_detune": 8, "o1_level": 0.8,
+    "o2_on": 0,
+    "sub_level": 0.25,
+    "flt_cut": 700, "flt_res": 0.35, "flt_env": 0.65, "flt_key": 0.5,
+    "env1_a": 0.002, "env1_d": 0.6, "env1_s": 0, "env1_r": 0.35,
+    "env2_a": 0.001, "env2_d": 0.22, "env2_s": 0, "env2_r": 0.2,
+    "mod1_src": 4, "mod1_dst": 5, "mod1_amt": 0.3,
+    "fx_dly_time": 0.32, "fx_dly_fb": 0.42, "fx_dly_mix": 0.3,
+    "fx_rev_mix": 0.2, "fx_rev_size": 0.45,
+    "velsens": 0.7, "master": 0.8
+  },
+  "tables": {
+    "o1": { "kind": "factory", "name": "Harmonic Sweep" },
+    "o2": { "kind": "factory", "name": "Basic Shapes" }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Init",
+  "version": 1,
+  "params": {},
+  "tables": {
+    "o1": { "kind": "factory", "name": "Basic Shapes" },
+    "o2": { "kind": "factory", "name": "Basic Shapes" }
+  }
+}
