@@ -86,6 +86,31 @@ public/
 
 Ships with: Init, Warm Pad, Spectral Pluck, Acid Bass, Vox Morph, 4-Key Arp, JB1.
 
+## The dice
+
+Three buttons in the top bar (`public/js/randomize.js`):
+
+- **Random** rolls a whole new patch. It is a curated roll, not uniform noise: a
+  uniform draw across 82 parameters reliably lands on a silent or broken patch,
+  so the roll first picks a *character* — Bass, Pluck, Pad, Lead or Texture —
+  and lets it narrow every range that decides whether a patch is playable
+  (envelope times, cutoff, level balance, unison width, effect depth). What
+  stays free is the part that makes SPECTRA itself: the wavetable, the warp and
+  spectral mode pair, the morph position, and the mod matrix.
+- **Mutate** nudges the current patch instead of replacing it. It drifts each
+  control in *normalised* space, so an exponential cutoff moves by the same
+  perceived amount as a linear mix knob; discrete controls flip only
+  occasionally, since a changed warp mode is a far bigger jump than a cutoff
+  that moved 10%.
+- **Undo** restores the patch as it was before the last roll (one level deep).
+  Loading or importing a preset clears it, so undo can never throw away a
+  preset you deliberately chose.
+
+Master, Voices and Vel Sens are never rolled — they are performance settings
+rather than "the sound", and moving them would be a surprise. `randomizePatch`
+and `mutatePatch` are pure functions of `(state, rng)`, which is what lets
+`npm test` roll 500 patches and assert every one is in range and audible.
+
 ## Sharing / hosting
 
 The synth is a static site — everything under `public/` runs from any HTTPS
@@ -123,6 +148,18 @@ a preset and it round-trips exactly.
 - On-screen piano supports click + glissando drag.
 - **MIDI**: plug in a controller — note on/off, velocity, and mod wheel
   (CC1) are wired up automatically.
+
+## Tests
+
+```bash
+npm test        # DSP + params + randomiser, in plain Node
+npm run test:ui # boots public/selftest.html in headless Chrome and drives the real UI
+```
+
+`test:ui` talks to Chrome over the DevTools protocol rather than using
+`--virtual-time-budget`: virtual time fast-forwards the selftest's "wait for
+boot" loop to nothing while the AudioWorklet is still loading, so every run
+failed at boot. It needs the server running (`npm start`).
 
 ## Robustness notes
 

@@ -11,6 +11,7 @@ import {
   listPresets, loadPreset, savePreset, deletePreset,
   exportPresetFile, importPresetFile, autosave, loadAutosave,
 } from './presets.js';
+import { randomizePatch, mutatePatch } from './randomize.js';
 
 const synth = new Synth();
 const arp   = new Arpeggiator(synth);
@@ -22,6 +23,10 @@ let kb = null;
 let kbOctave = 4;
 let autosaveTimer = null;
 let statusEl = null;
+let undoBtn = null;
+// One level of undo, holding the patch as it was before the last roll. The
+// arpeggiator is not part of a roll, so it is not part of the snapshot either.
+let undoSnapshot = null;
 
 function setStatus(msg, isError = false) {
   if (!statusEl) return;
@@ -57,6 +62,9 @@ function buildHeader(root) {
     <button id="btn-delete" class="small-btn">Delete</button>
     <button id="btn-export" class="small-btn">Export</button>
     <button id="btn-import" class="small-btn">Import</button>
+    <button id="btn-random" class="small-btn dice" title="Roll a whole new patch">&#127922; Random</button>
+    <button id="btn-mutate" class="small-btn dice" title="Nudge the current patch without replacing it">&#8776; Mutate</button>
+    <button id="btn-undo" class="small-btn" title="Put the patch back the way it was before the last roll" disabled>&#8630; Undo</button>
     <button id="btn-panic" class="small-btn warn" title="All notes off">Panic</button>
     <a href="drum808.html" target="_blank" class="small-btn" id="btn-808" title="Open 808 Drum Machine in a new tab">808 ↗</a>
     <span id="status"></span>`;
@@ -74,6 +82,8 @@ function buildHeader(root) {
       arp.applyState(state.arp);
       applyStateToUI();
       nameInput.value = sel.value;
+      undoSnapshot = null;
+      refreshUndoButton();
       setStatus(`loaded "${sel.value}"`);
     } catch (err) {
       setStatus('load failed: ' + err.message, true);
@@ -117,10 +127,32 @@ function buildHeader(root) {
       arp.applyState(state.arp);
       applyStateToUI();
       if (state.name) nameInput.value = state.name;
+      undoSnapshot = null;
+      refreshUndoButton();
       setStatus('preset imported');
     } catch (err) {
       setStatus(err.message, true);
     }
+  });
+
+  undoBtn = h.querySelector('#btn-undo');
+
+  h.querySelector('#btn-random').addEventListener('click', () => {
+    const rolled = randomizePatch(synth.getState());
+    applyRoll(rolled, `rolled a new patch \u2014 ${rolled.character.toLowerCase()}`);
+  });
+
+  h.querySelector('#btn-mutate').addEventListener('click', () => {
+    applyRoll(mutatePatch(synth.getState()), 'mutated the current patch');
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    synth.applyState(undoSnapshot);
+    undoSnapshot = null;
+    applyStateToUI();
+    refreshUndoButton();
+    setStatus('undid the last roll');
   });
 
   h.querySelector('#btn-panic').addEventListener('click', () => {
@@ -128,6 +160,20 @@ function buildHeader(root) {
     kb?.pressed.clear();
     kb?.draw();
   });
+}
+
+// Snapshot, apply, and resync the whole UI. Both dice go through here so the
+// undo button always refers to the last roll of either kind.
+function applyRoll(state, message) {
+  undoSnapshot = synth.getState();
+  synth.applyState(state);
+  applyStateToUI();
+  refreshUndoButton();
+  setStatus(message);
+}
+
+function refreshUndoButton() {
+  if (undoBtn) undoBtn.disabled = !undoSnapshot;
 }
 
 async function refreshPresetList(selectName) {

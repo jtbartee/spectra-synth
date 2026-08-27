@@ -18,6 +18,7 @@
 
   <script type="module">
     import './js/main.js';
+    import { fmtValue, PARAM_MAP } from './js/params.js';
 
     const out = document.getElementById('selftest-result');
     const lines = [];
@@ -76,6 +77,65 @@
         check('custom formula table applied', synth.display[1].length === 5);
       } catch (err) {
         check('custom formula table applied', false, err.message);
+      }
+
+      // randomiser: the buttons, the undo snapshot, and the UI resync
+      {
+        const randomBtn = document.getElementById('btn-random');
+        const mutateBtn = document.getElementById('btn-mutate');
+        const undoBtn = document.getElementById('btn-undo');
+        check('dice buttons present', !!randomBtn && !!mutateBtn && !!undoBtn);
+        check('undo starts disabled', undoBtn.disabled);
+
+        const before = JSON.parse(JSON.stringify(synth.getState()));
+        randomBtn.click();
+        await sleep(50);
+        const after = synth.getState();
+        const moved = Object.keys(before.params)
+          .filter((id) => before.params[id] !== after.params[id]).length;
+        check('random changes the patch', moved > 15, `${moved} params moved`);
+        check('random leaves performance params alone',
+          after.params.master === before.params.master
+          && after.params.poly === before.params.poly
+          && after.params.velsens === before.params.velsens);
+        check('random enables undo', !undoBtn.disabled);
+
+        // The on-screen controls must *display* the rolled values. Reading the
+        // rendered text rather than an internal field is the point: a roll that
+        // updates the engine but leaves the panel showing stale numbers is the
+        // failure mode worth catching.
+        const { registry } = window.__spectra;
+        let stale = null;
+        for (const id of ['flt_cut', 'flt_res', 'env1_a', 'o1_pos', 'fx_rev_mix']) {
+          const ctl = registry.get(id);
+          const shown = ctl && ctl.el.querySelector('.ctl-value').textContent;
+          const want = fmtValue(PARAM_MAP[id], after.params[id]);
+          if (shown !== want) stale = `${id} shows "${shown}", expected "${want}"`;
+        }
+        check('knob readouts resynced after roll', !stale, stale || '');
+
+        const warpSel = registry.get('o1_warpmode').el.querySelector('select');
+        check('select resynced after roll',
+          Number(warpSel.value) === after.params.o1_warpmode,
+          `select ${warpSel.value} vs param ${after.params.o1_warpmode}`);
+
+        undoBtn.click();
+        await sleep(50);
+        const restored = synth.getState();
+        const diff = Object.keys(before.params)
+          .filter((id) => Math.abs(before.params[id] - restored.params[id]) > 1e-9).length;
+        check('undo restores the previous patch', diff === 0, `${diff} params still differ`);
+        check('undo disables itself', undoBtn.disabled);
+
+        mutateBtn.click();
+        await sleep(50);
+        const mutated = synth.getState();
+        const nudged = Object.keys(before.params)
+          .filter((id) => before.params[id] !== mutated.params[id]).length;
+        check('mutate nudges the patch', nudged > 5, `${nudged} params moved`);
+        check('mutate enables undo', !undoBtn.disabled);
+        undoBtn.click();
+        await sleep(50);
       }
 
       // play a note and measure output level (may read 0 under virtual time)

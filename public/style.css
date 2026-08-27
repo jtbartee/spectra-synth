@@ -70,6 +70,13 @@ select:focus, input:focus { border-color: var(--accent); }
 .small-btn:hover { border-color: var(--accent); color: var(--accent); }
 .small-btn.primary { background: #14323c; border-color: var(--accent); color: var(--accent); }
 .small-btn.warn:hover { border-color: var(--warn); color: var(--warn); }
+.small-btn.dice { border-color: #3a4150; }
+.small-btn.dice:hover { border-color: var(--accent2); color: var(--accent2); }
+.small-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.small-btn:disabled:hover { border-color: var(--panel-edge); color: var(--text); }
 
 /* ---------------- panels ---------------- */
 

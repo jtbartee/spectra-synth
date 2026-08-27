@@ -1,13 +1,14 @@
 {
   "name": "spectra-synth",
   "version": "1.0.0",
-  "description": "SPECTRA — a spectral-warping wavetable synthesizer (Vital-style) that runs in the browser, served by a zero-dependency Node server.",
+  "description": "SPECTRA \u2014 a spectral-warping wavetable synthesizer (Vital-style) that runs in the browser, served by a zero-dependency Node server.",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "build:presets": "node tools/build-presets.mjs",
-    "test": "node tests/dsp-test.mjs"
+    "test": "node tests/dsp-test.mjs",
+    "test:ui": "node tools/run-selftest.mjs"
   },
   "engines": {
     "node": ">=18"
